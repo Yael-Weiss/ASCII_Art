@@ -1,0 +1,102 @@
+yael_weiss,ariel.shabi6
+314922899,208672527
+
+1)
+Ascii Art Algorithm:
+    In utils package:
+    - MathUtils - a class that contains static methods for mathematical operations.
+    - Resolution - a class that represents a resolution of an image.
+                   The class contains methods to get and set the num of chars per row, aka the resolution.
+
+    In image package:
+    - ImageModifier - a class that contains methods to modify an image.
+                      These methods are used in AsciiArtAlgorithm to modify the image before converting it
+                      to ascii art.
+    - Image - we didn't change anything in this class.
+
+    In image_char_maching package:
+    - SubImgCharMatcher - this class keeps the main data structure of the program.
+                         It contains a TreeMap that matches a brightness level to a set of chars which fits
+                         to it. This class has methods to add a new char to the map, get the char with the
+                         lowest value for a given brightness level.
+
+                         We added 2 public added to this class. More details about it are written is
+                         section 4.
+
+    - RoundMethod - an enum to mark the 3 types of rounding methods.
+
+    In ascii_art package:
+    - AsciiArtAlgorithm - a class that contains the main algorithm of the program. This class has the
+                          run method of the program.
+                          It gets an image and a resolution and returns the ascii art of the image.
+    - AlgorithmCache - a class that contains a cache for the brightness level of each pixel in the image.
+                       This class is used in AsciiArtAlgorithm to save the brightness level of each pixel
+                       in the image.
+                       This way we can avoid calculating the brightness level of the same pixel many times.
+    - Shell - a class which is responsible for the user interface. It gets input and commands from the user
+              and runs the AsciiArtAlgorithm according to it.
+        In ascii_art package we have shell_command package:
+        - Command - in order to manage all the command in an orderly manner, we create an interface that
+          represents a command that the shell can run. The interface has 2 methods: parse and run.
+        **The Shell class is used as a command factory, as it creates the commands and runs them.
+            classes that implement the Command interface:
+                a. OutputCommand - responsible for the output command.
+                                   The user chooses if he wants to print the ascii art to the console or to a
+                                   html file, and the command runs accordingly.
+                b. ResolutionCommand - responsible for setting the resolution of the ascii art.
+                                       The user chooses if he wants a bigger resolution or a smaller one
+                                       and the command sets it.
+                c. RoundCommand - responsible for setting the rounding method of the brightness level.
+                                  The user chooses the rounding method and the command sets it.
+                d. RunAsciiArtCommand - responsible for running the ascii art algorithm.
+                e. UpdateCharsetCommand - responsible for updating the charset of the ascii art.
+                                          The user can add a new char to the charset and the command adds or
+                                          removes it accordingly.
+                f. ViewCharSetCommand - responsible for viewing the charset of the ascii art.
+                                        When the user enters "chars" this command prints all the
+                                        chars to the console.
+                **In order to implement this command we could have saved a data structure that saves all
+                the chars, but we decided to implement a function in SubImgCharMatcher that returns
+                all the chars. We choose to do so in order to avoid saving all the chars twice and we
+                thought that this command is not called many times so it is not that bad to collect
+                all the chars when the command is called.
+
+2) in SubImgCharMatcher:
+    - We choose to use a TreeMap that matches between a brightness level to a TreeSet of chars:
+    TreeMap<Double, TreeSet<Character>>;
+    We understood that there are cases that we have a brightness level and have to get the char that fits it.
+    Therefore, we chose to use a map that matches the brightness level to the chars that fits it.
+    In order to make our program more efficient, we chose to use a TreeMap that is
+    sorted by the brightness level.
+    In this case every search for a specific brightness level will be in O(log(n)) time complexity.
+    Besides, when we get a brightness level which doesn't exist in the DS, we want
+    to find the closest brightness level that exists in the DS. For that reason, we chose to use a TreeMap
+    rather than HashMap.
+    Moreover, in order to keep all the chars that fits a specific brightness level, we chose to use a TreeSet.
+    This way we have a sorted set of chars that fits a specific brightness level.
+    In this case, we can get the char with the lowest value for a specific brightness level in O(log(n))
+    time complexity.
+    ** n is the number of total chars in the charset (the number of brightness levels cannot be
+    bigger than the number of chars we have).
+
+3) Exceptions: We used exceptions in the Commend classes, and catch those exception in the shell.
+               There, we can print an error message to the user and continue to request a new command.
+               This way the command classes are not responsible for handling the exceptions, only for
+               throwing. Moreover, that way we stop the regular flow of parsing and running the command, in
+               case of an exception the command will not be executed.
+
+4) Changes in API in SubImgCharMatcher:
+        We added 2 public function to the SubImgCharMatcher class:
+            a. setRoundMethod - the user is choosing the rounding method.
+                                Therefore, the shell class needs to have an access to set
+                                the rounding method, that's this method has to be public.
+            b. getAllChars - the user can ask to see all chars, in order to avoid saving all the chars
+                             twice we decided to add this method here.
+
+5) We didn't change Image class and CharConverter class.
+
+
+
+
+
+
